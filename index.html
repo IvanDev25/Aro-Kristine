@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Aro & Kristine — Wedding Seating</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Jost:wght@300;400&display=swap" rel="stylesheet" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --cream: #faf8f3;
+    --ivory: #f3ede2;
+    --gold: #b89d6a;
+    --gold-light: #d4be90;
+    --dark: #2c2416;
+    --mid: #6b5e46;
+    --soft: #a99070;
+  }
+  html { scroll-behavior: smooth; }
+  body {
+    background-color: var(--cream);
+    color: var(--dark);
+    font-family: 'Jost', sans-serif;
+    font-weight: 300;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── SPLASH SCREEN ── */
+  #splash {
+    position: fixed;
+    inset: 0;
+    background: #1a1208;
+    z-index: 999;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0;
+    transition: opacity 0.9s ease, visibility 0.9s ease;
+  }
+  #splash.hide {
+    opacity: 0;
+    visibility: hidden;
+  }
+
+  .splash-petals {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+  }
+  .petal {
+    position: absolute;
+    top: -40px;
+    width: 10px;
+    height: 14px;
+    border-radius: 50% 0 50% 0;
+    background: var(--gold);
+    opacity: 0;
+    animation: petalFall linear infinite;
+  }
+
+  @keyframes petalFall {
+    0%   { transform: translateY(0) rotate(0deg) scale(1);   opacity: 0; }
+    10%  { opacity: 0.35; }
+    90%  { opacity: 0.15; }
+    100% { transform: translateY(110vh) rotate(540deg) scale(0.5); opacity: 0; }
+  }
+
+  .splash-ring {
+    width: 160px;
+    height: 160px;
+    border-radius: 50%;
+    border: 1px solid rgba(184,157,106,0.3);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    margin-bottom: 2rem;
+    animation: ringPulse 2.5s ease-in-out infinite;
+  }
+  .splash-ring::before {
+    content: '';
+    position: absolute;
+    inset: 8px;
+    border-radius: 50%;
+    border: 1px solid rgba(184,157,106,0.15);
+  }
+  @keyframes ringPulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(184,157,106,0.2); }
+    50%       { box-shadow: 0 0 0 20px rgba(184,157,106,0); }
+  }
+
+  .splash-monogram {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 54px;
+    font-weight: 300;
+    font-style: italic;
+    color: var(--gold);
+    line-height: 1;
+    letter-spacing: 0.04em;
+    animation: fadeUp 1s ease 0.3s both;
+  }
+
+  .splash-names {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(32px, 7vw, 48px);
+    font-weight: 300;
+    color: #f5efe4;
+    letter-spacing: 0.04em;
+    text-align: center;
+    line-height: 1.15;
+    animation: fadeUp 1s ease 0.6s both;
+  }
+  .splash-amp {
+    font-style: italic;
+    color: var(--gold);
+  }
+
+  .splash-date {
+    font-size: 10px;
+    letter-spacing: 0.35em;
+    text-transform: uppercase;
+    color: rgba(184,157,106,0.7);
+    margin-top: 14px;
+    animation: fadeUp 1s ease 0.9s both;
+  }
+
+  .splash-divider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 200px;
+    margin: 20px auto;
+    animation: fadeUp 1s ease 1s both;
+  }
+  .splash-divider-line { flex:1; height:1px; background: rgba(184,157,106,0.35); }
+  .splash-diamond { width:5px; height:5px; background:var(--gold); transform:rotate(45deg); opacity:0.7; flex-shrink:0; }
+
+  .splash-loading {
+    display: flex;
+    gap: 8px;
+    animation: fadeUp 1s ease 1.1s both;
+  }
+  .dot {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--gold);
+    opacity: 0.4;
+    animation: dotBounce 1.4s ease-in-out infinite;
+  }
+  .dot:nth-child(2) { animation-delay: 0.2s; }
+  .dot:nth-child(3) { animation-delay: 0.4s; }
+
+  @keyframes dotBounce {
+    0%, 80%, 100% { transform: scale(0.7); opacity: 0.3; }
+    40%           { transform: scale(1.2); opacity: 0.9; }
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── MAIN PAGE ── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 14px;
+    border: 1px solid var(--gold-light);
+    pointer-events: none;
+    z-index: 100;
+    opacity: 0.5;
+  }
+  .corner { position: fixed; width: 40px; height: 40px; z-index: 101; opacity: 0.6; }
+  .corner svg { width: 40px; height: 40px; }
+  .corner-tl { top: 8px; left: 8px; }
+  .corner-tr { top: 8px; right: 8px; transform: scaleX(-1); }
+  .corner-bl { bottom: 8px; left: 8px; transform: scaleY(-1); }
+  .corner-br { bottom: 8px; right: 8px; transform: scale(-1); }
+
+  .page {
+    max-width: 620px;
+    margin: 0 auto;
+    padding: 60px 40px 80px;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    opacity: 0;
+    transition: opacity 1s ease 0.3s;
+  }
+  .page.visible { opacity: 1; }
+
+  .header { text-align: center; margin-bottom: 2.5rem; width: 100%; }
+  .pre-title { font-size: 10px; letter-spacing: 0.35em; text-transform: uppercase; color: var(--soft); margin-bottom: 1.2rem; }
+  .couple-names { font-family: 'Cormorant Garamond', serif; font-weight: 300; font-size: clamp(38px, 8vw, 56px); color: var(--dark); line-height: 1.1; letter-spacing: 0.02em; }
+  .ampersand { font-style: italic; color: var(--gold); font-size: 1.1em; }
+  .event-info { font-size: 11px; letter-spacing: 0.22em; text-transform: uppercase; color: var(--soft); margin-top: 1rem; line-height: 2; }
+
+  .ornament { display: flex; align-items: center; gap: 14px; width: 100%; max-width: 340px; margin: 1.8rem auto; }
+  .ornament-line { flex: 1; height: 1px; background: linear-gradient(to right, transparent, var(--gold-light)); }
+  .ornament-line:last-child { background: linear-gradient(to left, transparent, var(--gold-light)); }
+  .ornament-diamond { width: 6px; height: 6px; background: var(--gold); transform: rotate(45deg); flex-shrink: 0; }
+
+  .photo-frame { width: 100%; max-width: 420px; margin-bottom: 2.5rem; }
+  .photo-wrap { width: 100%; aspect-ratio: 4/3; background: var(--ivory); border: 1px solid var(--gold-light); display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 10px; color: var(--soft); font-size: 12px; letter-spacing: 0.15em; text-transform: uppercase; position: relative; overflow: hidden; cursor: pointer; transition: border-color 0.3s; }
+  .photo-wrap:hover { border-color: var(--gold); }
+  .photo-wrap::after { content: ''; position: absolute; inset: 6px; border: 1px solid var(--gold-light); opacity: 0.5; pointer-events: none; z-index: 1; }
+  .photo-icon { width: 32px; height: 32px; opacity: 0.4; position: relative; z-index: 2; }
+  .photo-hint { position: relative; z-index: 2; }
+  .photo-caption { text-align: center; font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 14px; color: var(--soft); margin-top: 10px; letter-spacing: 0.04em; }
+  #photoPreview { width: 100%; height: 100%; object-fit: cover; object-position: center; position: absolute; inset: 0; display: none; z-index: 0; }
+  #fileInput { display: none; }
+
+  .search-section { width: 100%; max-width: 420px; margin-bottom: 2rem; text-align: center; }
+  .search-label { font-size: 10px; letter-spacing: 0.3em; text-transform: uppercase; color: var(--soft); margin-bottom: 14px; display: block; }
+  .search-input { width: 100%; padding: 14px 20px; background: transparent; border: 1px solid var(--gold-light); font-family: 'Cormorant Garamond', serif; font-size: 18px; font-weight: 300; color: var(--dark); text-align: center; outline: none; transition: border-color 0.3s; letter-spacing: 0.03em; }
+  .search-input::placeholder { color: var(--soft); opacity: 0.6; font-style: italic; }
+  .search-input:focus { border-color: var(--gold); }
+
+  .result-area { width: 100%; max-width: 420px; min-height: 20px; }
+  .multi-results { display: none; flex-direction: column; gap: 12px; }
+  .multi-results.visible { display: flex; }
+  .multi-label { font-size: 10px; letter-spacing: 0.28em; text-transform: uppercase; color: var(--soft); text-align: center; margin-bottom: 4px; }
+
+  .result-card { border: 1px solid var(--gold-light); background: var(--ivory); padding: 1.6rem 2rem; text-align: center; position: relative; opacity: 0; transform: translateY(10px); transition: opacity 0.5s ease, transform 0.5s ease; pointer-events: none; }
+  .result-card.visible { opacity: 1; transform: translateY(0); pointer-events: auto; }
+  .result-card::before { content: ''; position: absolute; inset: 6px; border: 1px solid var(--gold-light); opacity: 0.4; pointer-events: none; }
+  .result-welcome { font-size: 10px; letter-spacing: 0.3em; text-transform: uppercase; color: var(--soft); margin-bottom: 8px; }
+  .result-name { font-family: 'Cormorant Garamond', serif; font-size: 26px; font-weight: 400; color: var(--dark); margin-bottom: 1.2rem; }
+  .result-divider { height: 1px; background: var(--gold-light); max-width: 120px; margin: 0 auto 1.2rem; }
+  .result-table-label { font-size: 9px; letter-spacing: 0.35em; text-transform: uppercase; color: var(--soft); margin-bottom: 4px; }
+  .result-table-number { font-family: 'Cormorant Garamond', serif; font-size: 60px; font-weight: 300; color: var(--dark); line-height: 1; }
+  .result-table-name { font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 16px; color: var(--gold); margin-top: 4px; margin-bottom: 1rem; }
+  .result-seat { font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--mid); }
+
+  .not-found { text-align: center; padding: 1.5rem; font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 17px; color: var(--soft); opacity: 0; transition: opacity 0.4s; pointer-events: none; }
+  .not-found.visible { opacity: 1; pointer-events: auto; }
+
+  .footer { margin-top: 3rem; text-align: center; }
+  .footer-text { font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 15px; color: var(--soft); letter-spacing: 0.04em; }
+  .footer-date { font-size: 10px; letter-spacing: 0.25em; text-transform: uppercase; color: var(--gold-light); margin-top: 8px; }
+
+  @media (max-width: 480px) {
+    .page { padding: 50px 24px 70px; }
+    body::before { inset: 8px; }
+    .corner { width: 28px; height: 28px; }
+    .corner svg { width: 28px; height: 28px; }
+    .corner-tl { top: 4px; left: 4px; }
+    .corner-tr { top: 4px; right: 4px; }
+    .corner-bl { bottom: 4px; left: 4px; }
+    .corner-br { bottom: 4px; right: 4px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ── SPLASH ── -->
+<div id="splash">
+  <div class="splash-petals" id="petalsContainer"></div>
+
+  <div class="splash-ring">
+    <span class="splash-monogram">A&amp;K</span>
+  </div>
+
+  <div class="splash-names">
+    Aro <span class="splash-amp">&amp;</span> Kristine
+  </div>
+
+  <p class="splash-date">Saturday, the 5th of December, 2026</p>
+
+  <div class="splash-divider">
+    <div class="splash-divider-line"></div>
+    <div class="splash-diamond"></div>
+    <div class="splash-diamond" style="width:3px;height:3px;opacity:0.4"></div>
+    <div class="splash-diamond"></div>
+    <div class="splash-divider-line"></div>
+  </div>
+
+  <div class="splash-loading">
+    <div class="dot"></div>
+    <div class="dot"></div>
+    <div class="dot"></div>
+  </div>
+</div>
+
+<!-- ── CORNER ORNAMENTS ── -->
+<div class="corner corner-tl"><svg viewBox="0 0 40 40" fill="none"><path d="M4 36 L4 4 L36 4" stroke="#b89d6a" stroke-width="1" fill="none"/><path d="M4 20 Q12 12 20 4" stroke="#b89d6a" stroke-width="0.5" fill="none"/><circle cx="4" cy="4" r="2" fill="#b89d6a"/></svg></div>
+<div class="corner corner-tr"><svg viewBox="0 0 40 40" fill="none"><path d="M4 36 L4 4 L36 4" stroke="#b89d6a" stroke-width="1" fill="none"/><path d="M4 20 Q12 12 20 4" stroke="#b89d6a" stroke-width="0.5" fill="none"/><circle cx="4" cy="4" r="2" fill="#b89d6a"/></svg></div>
+<div class="corner corner-bl"><svg viewBox="0 0 40 40" fill="none"><path d="M4 36 L4 4 L36 4" stroke="#b89d6a" stroke-width="1" fill="none"/><path d="M4 20 Q12 12 20 4" stroke="#b89d6a" stroke-width="0.5" fill="none"/><circle cx="4" cy="4" r="2" fill="#b89d6a"/></svg></div>
+<div class="corner corner-br"><svg viewBox="0 0 40 40" fill="none"><path d="M4 36 L4 4 L36 4" stroke="#b89d6a" stroke-width="1" fill="none"/><path d="M4 20 Q12 12 20 4" stroke="#b89d6a" stroke-width="0.5" fill="none"/><circle cx="4" cy="4" r="2" fill="#b89d6a"/></svg></div>
+
+<!-- ── MAIN PAGE ── -->
+<main class="page" id="mainPage">
+  <header class="header">
+    <p class="pre-title">You are warmly invited to celebrate</p>
+    <h1 class="couple-names">Aro <span class="ampersand">&amp;</span> Kristine</h1>
+    <p class="event-info">Saturday, the 5th of December, 2026<br>Tagaytay City</p>
+  </header>
+
+  <div class="ornament">
+    <div class="ornament-line"></div>
+    <div class="ornament-diamond"></div>
+    <div class="ornament-diamond" style="width:4px;height:4px;background:var(--gold-light)"></div>
+    <div class="ornament-diamond"></div>
+    <div class="ornament-line"></div>
+  </div>
+
+  <div class="photo-frame">
+    <div class="photo-wrap" id="photoWrap" onclick="document.getElementById('fileInput').click()">
+      <img id="photoPreview" alt="Wedding photo" />
+      <svg class="photo-icon" id="photoIcon" viewBox="0 0 24 24" fill="none" stroke="#b89d6a" stroke-width="1">
+        <rect x="3" y="3" width="18" height="18" rx="1"/>
+        <circle cx="8.5" cy="8.5" r="1.5"/>
+        <polyline points="21 15 16 10 5 21"/>
+      </svg>
+      <span class="photo-hint" id="photoHint">Tap to add your photo</span>
+    </div>
+    <p class="photo-caption">Your memorable moment with Aro &amp; Kristine</p>
+    <input type="file" id="fileInput" accept="image/*" onchange="loadPhoto(event)" />
+  </div>
+
+  <div class="search-section">
+    <span class="search-label">Find your seat</span>
+    <input class="search-input" type="text" id="searchInput" placeholder="Enter your name…" autocomplete="off" oninput="searchGuest(this.value)" aria-label="Search your name to find your table" />
+  </div>
+
+  <div class="result-area">
+    <p class="not-found" id="notFound" role="alert">We couldn't find that name — please check your spelling<br>or ask one of our coordinators.</p>
+    <div class="multi-results" id="multiResults" aria-live="polite">
+      <p class="multi-label" id="multiLabel"></p>
+    </div>
+  </div>
+
+  <div class="ornament" style="margin-top:2.5rem;">
+    <div class="ornament-line"></div>
+    <div class="ornament-diamond"></div>
+    <div class="ornament-line"></div>
+  </div>
+
+  <footer class="footer">
+    <p class="footer-text">We are so glad you are here with us today</p>
+    <p class="footer-date">December 5, 2026 &nbsp;♡</p>
+  </footer>
+</main>
+
+<script>
+  // ── PETALS ───────────────────────────────────────────────────
+  const container = document.getElementById('petalsContainer');
+  const colors = ['#b89d6a','#d4be90','#c8ac78','#e8d4a8','#9a8055'];
+  for (let i = 0; i < 28; i++) {
+    const p = document.createElement('div');
+    p.className = 'petal';
+    const size = 6 + Math.random() * 10;
+    p.style.cssText = `
+      left: ${Math.random() * 100}%;
+      width: ${size}px;
+      height: ${size * 1.4}px;
+      background: ${colors[Math.floor(Math.random() * colors.length)]};
+      animation-duration: ${4 + Math.random() * 6}s;
+      animation-delay: ${Math.random() * 5}s;
+      opacity: 0;
+      border-radius: ${Math.random() > 0.5 ? '50% 0 50% 0' : '0 50% 0 50%'};
+    `;
+    container.appendChild(p);
+  }
+
+  // ── SPLASH DISMISS ───────────────────────────────────────────
+  window.addEventListener('load', () => {
+    setTimeout(() => {
+      document.getElementById('splash').classList.add('hide');
+      document.getElementById('mainPage').classList.add('visible');
+    }, 2800);
+  });
+
+  // ── GUEST LIST ───────────────────────────────────────────────
+  const guests = [
+    { name: "Maria Santos",        table: 1, tableName: "Roses",      seat: "Seat 1" },
+    { name: "Maria dela Cruz",     table: 2, tableName: "Lilies",     seat: "Seat 3" },
+    { name: "Maria Reyes",         table: 5, tableName: "Camellias",  seat: "Seat 2" },
+    { name: "Juan Bautista",       table: 1, tableName: "Roses",      seat: "Seat 2" },
+    { name: "Juan Mendoza",        table: 3, tableName: "Jasmine",    seat: "Seat 4" },
+    { name: "Ana Torres",          table: 2, tableName: "Lilies",     seat: "Seat 1" },
+    { name: "Ana Garcia",          table: 4, tableName: "Orchids",    seat: "Seat 5" },
+    { name: "Carlos Ramos",        table: 3, tableName: "Jasmine",    seat: "Seat 2" },
+    { name: "Carlos Villanueva",   table: 6, tableName: "Peonies",    seat: "Seat 1" },
+    { name: "Elena Flores",        table: 4, tableName: "Orchids",    seat: "Seat 3" },
+    { name: "Elena Morales",       table: 6, tableName: "Peonies",    seat: "Seat 4" },
+    { name: "Rosa Cruz",           table: 5, tableName: "Camellias",  seat: "Seat 6" },
+    { name: "Rosa Aquino",         table: 1, tableName: "Roses",      seat: "Seat 5" },
+    { name: "Pedro Santos",        table: 2, tableName: "Lilies",     seat: "Seat 4" },
+    { name: "Pedro Hernandez",     table: 3, tableName: "Jasmine",    seat: "Seat 6" },
+    { name: "Isabella Lim",        table: 4, tableName: "Orchids",    seat: "Seat 1" },
+    { name: "Jose Ramirez",        table: 5, tableName: "Camellias",  seat: "Seat 3" },
+    { name: "Lucia Navarro",       table: 6, tableName: "Peonies",    seat: "Seat 2" },
+  ];
+
+  // ── PHOTO UPLOAD ─────────────────────────────────────────────
+  function loadPhoto(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      const preview = document.getElementById('photoPreview');
+      const icon    = document.getElementById('photoIcon');
+      const hint    = document.getElementById('photoHint');
+      preview.src = e.target.result;
+      preview.style.display = 'block';
+      icon.style.display    = 'none';
+      hint.style.display    = 'none';
+    };
+    reader.readAsDataURL(file);
+  }
+
+  // ── SEARCH ───────────────────────────────────────────────────
+  let timer;
+
+  function buildCard(guest, index) {
+    const card = document.createElement('div');
+    card.className = 'result-card';
+    card.innerHTML = `
+      <p class="result-welcome">Welcome, dear guest</p>
+      <p class="result-name">${guest.name}</p>
+      <div class="result-divider"></div>
+      <p class="result-table-label">You are seated at</p>
+      <p class="result-table-number">${guest.table}</p>
+      <p class="result-table-name">${guest.tableName}</p>
+      <p class="result-seat">${guest.seat}</p>
+    `;
+    setTimeout(() => card.classList.add('visible'), index * 130);
+    return card;
+  }
+
+  function searchGuest(val) {
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      const q = val.trim().toLowerCase();
+      const notFound     = document.getElementById('notFound');
+      const multiResults = document.getElementById('multiResults');
+      const multiLabel   = document.getElementById('multiLabel');
+
+      notFound.classList.remove('visible');
+      multiResults.classList.remove('visible');
+      Array.from(multiResults.querySelectorAll('.result-card')).forEach(el => el.remove());
+
+      if (q.length < 2) return;
+
+      const matches = guests.filter(g => g.name.toLowerCase().includes(q));
+
+      if (matches.length === 0) {
+        notFound.classList.add('visible');
+      } else {
+        multiLabel.textContent = matches.length > 1
+          ? `${matches.length} guests found — please find your full name`
+          : '';
+        matches.forEach((guest, i) => multiResults.appendChild(buildCard(guest, i)));
+        multiResults.classList.add('visible');
+      }
+    }, 320);
+  }
+</script>
+</body>
+</html>
