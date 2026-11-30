@@ -214,6 +214,15 @@
   .photo-caption { text-align: center; font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 14px; color: var(--soft); margin-top: 10px; letter-spacing: 0.04em; }
   #photoPreview { width: 100%; height: 100%; object-fit: cover; object-position: center; position: absolute; inset: 0; display: none; z-index: 0; }
   #fileInput { display: none; }
+  .photo-wrap.busy { pointer-events: none; cursor: progress; }
+  .upload-overlay { position: absolute; inset: 0; z-index: 3; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 14px; background: rgba(21,4,10,0.72); color: var(--dark); font-size: 11px; letter-spacing: 0.25em; }
+  .photo-wrap.busy .upload-overlay { display: flex; }
+  .upload-overlay .dots { display: flex; gap: 8px; }
+  .upload-status { text-align: center; font-size: 10px; letter-spacing: 0.22em; text-transform: uppercase; color: var(--gold); margin-top: 10px; min-height: 1em; line-height: 1.8; }
+  .upload-status.error { color: #C4849A; }
+  .retry-btn { display: none; margin: 8px auto 0; padding: 8px 20px; background: transparent; border: 1px solid rgba(212,168,120,0.45); color: var(--gold); font-family: 'Jost', sans-serif; font-size: 10px; letter-spacing: 0.25em; text-transform: uppercase; cursor: pointer; transition: border-color 0.3s, background 0.3s; }
+  .retry-btn:hover { border-color: var(--gold); background: rgba(63,16,32,0.6); }
+  .retry-btn.visible { display: block; }
 
   .search-section { width: 100%; max-width: 420px; margin-bottom: 2rem; text-align: center; }
   .search-label { font-size: 10px; letter-spacing: 0.3em; text-transform: uppercase; color: var(--soft); margin-bottom: 14px; display: block; }
@@ -317,8 +326,14 @@
         <circle cx="8.5" cy="8.5" r="1.5"/>
         <polyline points="21 15 16 10 5 21"/>
       </svg>
-      <span class="photo-hint" id="photoHint">Tap to add your photo</span>
+      <span class="photo-hint" id="photoHint">Tap to share your photo</span>
+      <div class="upload-overlay" aria-hidden="true">
+        <span>Uploading…</span>
+        <div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+      </div>
     </div>
+    <p class="upload-status" id="uploadStatus" role="status" aria-live="polite"></p>
+    <button type="button" class="retry-btn" id="retryBtn" onclick="retryUpload()">Try again</button>
     <p class="photo-caption">Your memorable moment with Aro &amp; Kristine</p>
     <input type="file" id="fileInput" accept="image/*" onchange="loadPhoto(event)" />
   </div>
@@ -398,21 +413,113 @@
     { name: "Lucia Navarro",       table: 6, tableName: "Peonies",    seat: "Seat 2" },
   ];
 
-  // ── PHOTO UPLOAD ─────────────────────────────────────────────
+  // ── PHOTO UPLOAD → GOOGLE DRIVE ──────────────────────────────
+  // Paste the Web app URL from the Apps Script deployment (see drive-upload.gs).
+  // While empty, photos are only previewed on the page and not uploaded.
+  const UPLOAD_URL = 'https://script.google.com/macros/s/AKfycbyHy1UhOkyDPeFY90YIhqv5WKgLaG9aTkSKau69Z0oPqNu2nld50t1fYl1ge0sABGH4aA/exec';
+  const MAX_UPLOAD_MB = 20;
+  let failedFile = null;
+
   function loadPhoto(event) {
     const file = event.target.files[0];
+    event.target.value = '';          // allow picking the same file again
     if (!file) return;
-    const reader = new FileReader();
-    reader.onload = function(e) {
-      const preview = document.getElementById('photoPreview');
-      const icon    = document.getElementById('photoIcon');
-      const hint    = document.getElementById('photoHint');
-      preview.src = e.target.result;
-      preview.style.display = 'block';
-      icon.style.display    = 'none';
-      hint.style.display    = 'none';
-    };
-    reader.readAsDataURL(file);
+
+    if (!getMimeType(file).startsWith('image/')) {
+      setStatus('Please choose a photo', true);
+      return;
+    }
+    if (file.size > MAX_UPLOAD_MB * 1024 * 1024) {
+      setStatus(`That photo is too large (max ${MAX_UPLOAD_MB} MB)`, true);
+      return;
+    }
+
+    showPreview(file);
+    uploadPhoto(file);
+  }
+
+  function showPreview(file) {
+    const preview = document.getElementById('photoPreview');
+    if (preview.src.startsWith('blob:')) URL.revokeObjectURL(preview.src);
+    preview.src = URL.createObjectURL(file);
+    preview.style.display = 'block';
+    document.getElementById('photoIcon').style.display = 'none';
+    document.getElementById('photoHint').style.display = 'none';
+  }
+
+  async function uploadPhoto(file) {
+    if (!UPLOAD_URL) {
+      console.warn('UPLOAD_URL is not set — photo was previewed but not uploaded.');
+      return;
+    }
+
+    const wrap = document.getElementById('photoWrap');
+    wrap.classList.add('busy');
+    setStatus('');
+    failedFile = null;
+
+    try {
+      const res = await fetch(UPLOAD_URL, {
+        method: 'POST',
+        // Sent as text/plain so the browser skips the CORS preflight Apps Script can't answer.
+        body: JSON.stringify({
+          fileName: makeFileName(file),
+          mimeType: getMimeType(file),
+          file: await toBase64(file),
+        }),
+      });
+      const result = await res.json();
+      if (!result.ok) throw new Error(result.error || 'Upload failed');
+      setStatus('Thank you! Your photo was shared with Aro & Kristine ♡<br>Tap the photo to share another');
+    } catch (err) {
+      console.error('Photo upload failed:', err);
+      failedFile = file;
+      setStatus('Upload failed — please check your connection', true);
+    } finally {
+      wrap.classList.remove('busy');
+    }
+  }
+
+  function retryUpload() {
+    if (failedFile) uploadPhoto(failedFile);
+  }
+
+  function setStatus(html, isError = false) {
+    const el = document.getElementById('uploadStatus');
+    el.innerHTML = html;
+    el.classList.toggle('error', isError);
+    document.getElementById('retryBtn').classList.toggle('visible', isError && !!failedFile);
+  }
+
+  function toBase64(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload  = () => resolve(String(reader.result).split(',')[1]);
+      reader.onerror = () => reject(reader.error);
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function getExtension(file) {
+    const m = /\.([a-z0-9]+)$/i.exec(file.name || '');
+    return m ? m[1].toLowerCase() : '';
+  }
+
+  // Some phones (e.g. HEIC photos) report an empty file.type — fall back to the extension.
+  function getMimeType(file) {
+    if (file.type) return file.type;
+    const ext = getExtension(file);
+    const known = { jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', gif: 'image/gif', webp: 'image/webp', heic: 'image/heic', heif: 'image/heif' };
+    return known[ext] || '';
+  }
+
+  function makeFileName(file) {
+    const d = new Date();
+    const pad = n => String(n).padStart(2, '0');
+    const stamp = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}_${pad(d.getHours())}-${pad(d.getMinutes())}-${pad(d.getSeconds())}`;
+    const rand = Math.random().toString(36).slice(2, 6);
+    const ext = getExtension(file) || (getMimeType(file).split('/')[1] || 'jpg');
+    return `AroKristine_${stamp}_${rand}.${ext}`;
   }
 
   // ── SEARCH ───────────────────────────────────────────────────
